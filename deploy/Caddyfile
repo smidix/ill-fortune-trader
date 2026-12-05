@@ -1,0 +1,43 @@
+{
+	email admin@example.com
+}
+
+# The app. Only the WebSocket goes straight to the bridge; the bridge's REST API is
+# reached only by the Next.js server over localhost, so it is never exposed publicly.
+trader.example.com {
+	encode gzip
+	header {
+		Strict-Transport-Security "max-age=31536000"
+		X-Content-Type-Options nosniff
+		-Server
+	}
+	handle /ws {
+		reverse_proxy 127.0.0.1:8000
+	}
+	# server-to-server only (bridge -> web over localhost)
+	handle /api/internal/* {
+		respond 404
+	}
+	handle {
+		reverse_proxy 127.0.0.1:3000
+	}
+	log {
+		output file C:/trader/logs/caddy-trader.log {
+			roll_size 10MiB
+			roll_keep 5
+		}
+	}
+}
+
+# Direct bridge access, for running the frontend locally on the Mac during development.
+bridge.example.com {
+	encode gzip
+	header -Server
+	reverse_proxy 127.0.0.1:8000
+	log {
+		output file C:/trader/logs/caddy-access.log {
+			roll_size 10MiB
+			roll_keep 5
+		}
+	}
+}

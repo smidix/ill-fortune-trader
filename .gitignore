@@ -1,0 +1,15 @@
+.tools/
+.DS_Store
+.env*
+!.env.example
+*.db
+*.db-shm
+*.db-wal
+__pycache__/
+.pytest_cache/
+.venv/
+node_modules/
+.next/
+.data/
+*.tsbuildinfo
+.claude/settings.local.json
